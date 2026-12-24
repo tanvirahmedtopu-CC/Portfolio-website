@@ -11,6 +11,7 @@ The redesign with Anton and Inter, glass, the film cards and HP, checked on a pr
 - Phone menu: folds while reading on, keeps the current name in the middle, opens when you scroll back or tap it, at 393 x 660, 320 x 568 and 844 x 390. On a phone held sideways it sits in the corner, clear of the film bar (932 x 430, 852 x 340, 844 x 390, 667 x 375).
 - Brands, Services, the workflow steps, copy address, the form and the footer mark all do what they should. Services links land exactly on the right films.
 - Words on glass: at least 5 to 1 contrast against whatever passes behind them, measured down the whole page at 1440 x 900 and 393 x 714.
+- Hero intro over the moving light: at least 5.5 to 1 on phones (393 x 714, 320 x 568), 4.9 to 1 on a phone held sideways, 12 to 1 on tablet and desktop, sampled at 7 to 16 moments each.
 - Reduced motion: no smooth scroll, no tubes, nothing plays by itself, and the player still works. Reduced transparency and higher contrast get solid surfaces.
 - No sideways scroll at 320, 390 and 1440 px, five font sizes at most, a visible focus ring everywhere, and no button text wraps.
 - Speed, scrolling the whole page in 14 seconds on a machine without a graphics card, tubes off: phone 16.7 ms median and 17 ms worst. Computer 16.7 ms median, with single frames up to 67 ms where large glass cards pass over the films. Without glass every frame is 17 ms. When frames stay slow the page switches to the simpler glass by itself.

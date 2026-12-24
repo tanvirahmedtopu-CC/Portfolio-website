@@ -651,6 +651,35 @@ canvas {
   display: none;
 }
 
+/* On a phone the words fill the width, so the light dims as it passes behind the small ones. */
+@media (max-width: 767px) {
+  .hero-copy h1 {
+    position: relative;
+    z-index: 1;
+  }
+  .hero-row {
+    position: relative;
+    isolation: isolate;
+  }
+  .hero-row::before {
+    content: '';
+    position: absolute;
+    inset: -40px calc(-1 * var(--gutter)) -48px;
+    z-index: -1;
+    background: linear-gradient(
+      to bottom,
+      rgb(7 8 12 / 0) 0,
+      rgb(7 8 12 / 0.12) 10px,
+      rgb(7 8 12 / 0.34) 24px,
+      rgb(7 8 12 / 0.47) 38px,
+      rgb(7 8 12 / 0.52) 54px
+    );
+  }
+  .hero-row .lead {
+    color: var(--paper);
+  }
+}
+
 @media (min-width: 768px) {
   .hero {
     min-height: 100vh;
