@@ -513,6 +513,7 @@ canvas {
     height: calc(var(--key) - var(--small) * 8px);
     padding: 5px;
     border-radius: 999px;
+    overflow-x: clip; /* names never stick out of the pill while it folds; the playhead above it still shows */
   }
   .nav-bar nav {
     flex: none;
