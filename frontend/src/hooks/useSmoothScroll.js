@@ -1,50 +1,25 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
+import { frame, cancelFrame } from 'framer-motion';
 import Lenis from 'lenis';
 
-/**
- * Initialize Lenis smooth scrolling.
- * Returns the lenis instance for programmatic scroll control.
- */
-const useSmoothScroll = () => {
-  const lenisRef = useRef(null);
-
+// Lenis runs on Framer Motion's own frame loop, so the page position and every
+// scroll-linked movement update in the same frame instead of racing each other.
+export default function useSmoothScroll() {
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const lenis = new Lenis({
       anchors: true,
       duration: 1.2,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: 'vertical',
-      gestureOrientation: 'vertical',
       smoothWheel: true,
-      wheelMultiplier: 1,
-      touchMultiplier: 2,
-      lerp: 0.08,
-      syncTouch: false,
-      autoResize: true,
     });
-
-    lenisRef.current = lenis;
-
-    let frame;
-    function raf(time) {
-      lenis.raf(time);
-      frame = requestAnimationFrame(raf);
-    }
-
-    frame = requestAnimationFrame(raf);
-
-    // Make lenis available globally for scroll-to functionality
+    const update = ({ timestamp }) => lenis.raf(timestamp);
+    frame.update(update, true);
     window.__lenis = lenis;
-
     return () => {
-      cancelAnimationFrame(frame);
+      cancelFrame(update);
       lenis.destroy();
       window.__lenis = null;
     };
   }, []);
-
-  return lenisRef;
-};
-
-export default useSmoothScroll;
+}

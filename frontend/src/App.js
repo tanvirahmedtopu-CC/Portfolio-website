@@ -1,123 +1,45 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
-import { motion, AnimatePresence, MotionConfig } from "framer-motion";
-import "./App.css";
-import "./studio.css";
+import React, { useCallback, useState } from 'react';
+import { MotionConfig } from 'framer-motion';
+import './styles/site.css';
 
-// Hooks
-import useSmoothScroll from "./hooks/useSmoothScroll";
+import useSmoothScroll from './hooks/useSmoothScroll';
+import Loader from './components/Loader';
+import Navigation from './components/Navigation';
+import HeroSection from './components/HeroSection';
+import PortfolioSection from './components/PortfolioSection';
+import WorkflowSection from './components/WorkflowSection';
+import BrandsSection from './components/BrandsSection';
+import AboutSection from './components/AboutSection';
+import ServicesSection from './components/ServicesSection';
+import ContactSection from './components/ContactSection';
+import Footer from './components/Footer';
+import Player from './components/work/Player';
 
-// Components
-import Navigation from "./components/Navigation";
-import HeroSection from "./components/HeroSection";
-import AboutSection from "./components/AboutSection";
-import PortfolioSection from "./components/PortfolioSection";
-import ServicesSection from "./components/ServicesSection";
-import SocialMediaSection from "./components/SocialMediaSection";
-import SoftwareSection from "./components/SoftwareSection";
-import AIToolsSection from "./components/AIToolsSection";
-import ContactSection from "./components/ContactSection";
-import Footer from "./components/Footer";
-
-// ─── CUSTOM CURSOR ──────────────────────────────────────────────────────────
-const CustomCursor = () => {
-  const cursorRef = useRef(null);
-  const [hovering, setHovering] = useState(false);
-
-  const moveCursor = useCallback((e) => {
-    if (cursorRef.current) {
-      cursorRef.current.style.left = `${e.clientX}px`;
-      cursorRef.current.style.top = `${e.clientY}px`;
-    }
-  }, []);
-
-  useEffect(() => {
-    window.addEventListener("mousemove", moveCursor, { passive: true });
-
-    // Track hoverable elements
-    const handleMouseOver = (e) => {
-      const el = e.target.closest("a, button, [role='button'], .hoverable");
-      setHovering(!!el);
-    };
-
-    document.addEventListener("mouseover", handleMouseOver, { passive: true });
-
-    return () => {
-      window.removeEventListener("mousemove", moveCursor);
-      document.removeEventListener("mouseover", handleMouseOver);
-    };
-  }, [moveCursor]);
-
-  // Don't render on touch devices
-  if (typeof window !== "undefined" && "ontouchstart" in window) return null;
-
-  return (
-    <div
-      ref={cursorRef}
-      className={`custom-cursor ${hovering ? "hovering" : ""}`}
-    />
-  );
-};
-
-// ─── PAGE LOADER ──────────────────────────────────────────────────────────
-const PageLoader = ({ onComplete }) => {
-  return (
-    <motion.div
-      className="page-loader"
-      initial={{ opacity: 1 }}
-      animate={{ opacity: 0 }}
-      transition={{ duration: 0.8, delay: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
-      onAnimationComplete={onComplete}
-    >
-      <motion.div
-        initial={{ scale: 0.8, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
-        className="text-white text-2xl font-semibold tracking-tight"
-      >
-        TAT<span className="text-cyan-400">.</span>
-      </motion.div>
-    </motion.div>
-  );
-};
-
-// ─── NOISE OVERLAY ────────────────────────────────────────────────────────
-const NoiseOverlay = () => <div className="noise-overlay" />;
-
-// ─── APP ──────────────────────────────────────────────────────────────────
-function App() {
-  const [loading, setLoading] = useState(true);
-
-  // Initialize smooth scrolling
+export default function App() {
+  const [started, setStarted] = useState(false); // the loader has begun to open
+  const [playing, setPlaying] = useState(null);  // { film, origin } while the player is open
+  const [pick, setPick] = useState(null);        // a category asked for from Services
   useSmoothScroll();
 
+  const start = useCallback(() => setStarted(true), []);
+  const watch = useCallback((film, origin) => setPlaying({ film, origin }), []);
+
   return (
-    <MotionConfig reducedMotion="user"><div className="App bg-black min-h-screen">
-      <a className="skip-link" href="#portfolio">Skip to selected work</a>
-      {/* Page load animation */}
-      <AnimatePresence>
-        {loading && <PageLoader onComplete={() => setLoading(false)} />}
-      </AnimatePresence>
-
-      {/* Noise grain overlay for premium texture */}
-      <NoiseOverlay />
-
-      {/* Custom cursor (desktop only) */}
-      <CustomCursor />
-
+    <MotionConfig reducedMotion="user">
+      <a className="skip-link" href="#portfolio">Skip to the work</a>
+      <Loader onOpen={start} />
       <Navigation />
       <main>
-        <HeroSection />
-        <PortfolioSection />
+        <HeroSection started={started} />
+        <PortfolioSection onWatch={watch} playing={playing} pick={pick} />
+        <WorkflowSection onWatch={watch} />
+        <BrandsSection />
         <AboutSection />
-        <ServicesSection />
-        <SocialMediaSection />
-        <SoftwareSection />
-        <AIToolsSection />
+        <ServicesSection onPick={(kind) => setPick({ kind })} />
         <ContactSection />
       </main>
       <Footer />
-    </div></MotionConfig>
+      <Player opened={playing} onChange={(film) => setPlaying((now) => ({ ...now, film }))} onClose={() => setPlaying(null)} />
+    </MotionConfig>
   );
 }
-
-export default App;

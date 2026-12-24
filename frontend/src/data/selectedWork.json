@@ -1,56 +1,56 @@
 [
   {
     "id": "motion-story",
-    "title": "Stories in motion",
-    "category": "Motion & storytelling",
+    "title": "A course for under £5.50 a day",
+    "category": "Motion graphics promo",
     "kind": "short",
     "duration": "1:09",
     "landscape": false
   },
   {
     "id": "ai-product",
-    "title": "A new kind of product film",
-    "category": "AI product creative",
+    "title": "A product film with no shoot",
+    "category": "AI product film",
     "kind": "ai",
     "duration": "0:18",
     "landscape": true
   },
   {
     "id": "restaurant",
-    "title": "A little seasonal magic",
-    "category": "Restaurant campaign",
+    "title": "Eat first, play later",
+    "category": "Restaurant campaign, Marugame Udon",
     "kind": "brand",
     "duration": "0:37",
     "landscape": false
   },
   {
     "id": "skincare",
-    "title": "Skincare, made personal",
-    "category": "Beauty & UGC",
+    "title": "The case for glycerin",
+    "category": "Skincare education",
     "kind": "short",
     "duration": "1:20",
     "landscape": false
   },
   {
     "id": "west-coast",
-    "title": "Local service. Lasting impact.",
-    "category": "Service brand creative",
+    "title": "Renewables, from the roof",
+    "category": "Local service ad",
     "kind": "brand",
     "duration": "0:52",
     "landscape": false
   },
   {
     "id": "ai-ugc",
-    "title": "An everyday story, reimagined",
-    "category": "AI UGC",
+    "title": "The turmeric mask",
+    "category": "AI UGC with an AI presenter",
     "kind": "ai",
     "duration": "0:29",
     "landscape": false
   },
   {
     "id": "parenting",
-    "title": "Small moments. Big feelings.",
-    "category": "Educational short-form",
+    "title": "When your child refuses to try",
+    "category": "Parenting tips",
     "kind": "short",
     "duration": "0:29",
     "landscape": false
@@ -65,31 +65,31 @@
   },
   {
     "id": "bloc",
-    "title": "The people behind the brand",
-    "category": "Interview & storytelling",
+    "title": "The GM at The BLOC, LA",
+    "category": "Store interview, Marugame Udon",
     "kind": "brand",
     "duration": "1:13",
     "landscape": false
   },
   {
     "id": "real-estate",
-    "title": "More than a place",
-    "category": "Real estate storytelling",
+    "title": "The Risk Takers, on real estate",
+    "category": "Podcast clip",
     "kind": "short",
     "duration": "1:10",
     "landscape": false
   },
   {
     "id": "arcads",
-    "title": "Straight to the point",
-    "category": "AI UGC creative",
+    "title": "Jasi recovery serum",
+    "category": "AI UGC ad with an AI presenter",
     "kind": "ai",
     "duration": "0:15",
     "landscape": false
   },
   {
     "id": "psp",
-    "title": "Inside the story",
+    "title": "Shelter Shoutout: Paws of War",
     "category": "Long-form edit",
     "kind": "brand",
     "duration": "2:56",

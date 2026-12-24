@@ -1,185 +1,98 @@
-import navigateToSection from '../lib/scrollToSection';
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, useMotionValue, frame, cancelFrame } from 'framer-motion';
+import * as Dialog from '@radix-ui/react-dialog';
 import { Menu, X } from 'lucide-react';
-import { navLinks } from '../data/mock';
-import MagneticButton from './ui/MagneticButton';
+import { chapters, contact } from '../data/site';
+import Logo from './ui/Logo';
+import { Swap } from './ui/Icons';
+import scrollToSection from '../lib/scrollToSection';
 
-const Navigation = () => {
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('');
+const links = chapters.filter((chapter) => chapter.label);
+
+export default function Navigation() {
+  const [state, setState] = useState({ id: 'top', tone: 'ink', solid: false });
+  const [cuts, setCuts] = useState([]);
+  const [open, setOpen] = useState(false);
+  const bar = useRef(null);
+  const fill = useMotionValue(0);
+  const head = useMotionValue(0);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-      
-      // Track active section
-      const sections = navLinks.map(l => l.href.replace('#', ''));
-      for (const id of sections.reverse()) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top < 200) {
-          setActiveSection(id);
-          break;
-        }
-      }
+    let marks = [];
+    let range = 1;
+    let width = 1;
+    let last = '';
+    const measure = () => {
+      range = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      width = bar.current?.clientWidth || 1;
+      marks = chapters.map((chapter) => {
+        const el = document.getElementById(chapter.id);
+        return { ...chapter, top: el ? el.getBoundingClientRect().top + window.scrollY : 0 };
+      });
+      setCuts(marks.slice(1).map((mark) => mark.top / range).filter((at) => at < 0.995));
     };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    // One read per frame, after Lenis has moved the page.
+    const sync = () => {
+      const y = window.scrollY;
+      const progress = Math.min(1, Math.max(0, y / range));
+      fill.set(progress);
+      head.set(6 + progress * (width - 12)); // the marker is 12 px wide and stays on screen
+      const under = marks.filter((mark) => mark.top <= y + 34).pop() || chapters[0];
+      const reading = marks.filter((mark) => mark.top <= y + window.innerHeight * 0.4).pop() || chapters[0];
+      const next = { id: reading.id, tone: under.tone, solid: y > 24 };
+      const key = Object.values(next).join();
+      if (key !== last) { last = key; setState(next); }
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(document.body);
+    measure();
+    frame.preRender(sync, true);
+    return () => { observer.disconnect(); cancelFrame(sync); };
+  }, [fill, head]);
 
-  const scrollToSection = (href) => {
-    navigateToSection(href);
-    setMobileOpen(false);
+  const go = (event, id) => {
+    event.preventDefault();
+    setOpen(false);
+    window.history.replaceState(null, '', `#${id}`);
+    // Let the menu close and hand scrolling back first.
+    requestAnimationFrame(() => scrollToSection(`#${id}`));
   };
 
   return (
-    <>
-      <motion.nav
-        initial={{ y: -100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.8, ease: [0.25, 0.1, 0.25, 1] }}
-        className={`
-          fixed top-0 left-0 right-0 z-50
-          transition-all duration-700 ease-out
-          ${scrolled 
-            ? 'py-3 bg-black/50 backdrop-blur-2xl border-b border-white/[0.05]' 
-            : 'py-6 bg-transparent'
-          }
-        `}
-      >
-        <div className="max-w-7xl mx-auto px-6 lg:px-8 flex items-center justify-between">
-          {/* Logo */}
-          <MagneticButton strength={0.15}>
-            <motion.a
-              href="#"
-              className="text-white font-semibold text-xl tracking-tight relative group"
-              whileHover={{ opacity: 0.7 }}
-              transition={{ duration: 0.3 }}
-            >
-              <span className="relative">
-                TAT<span className="text-cyan-400">.</span>
-                {/* Animated underline on hover */}
-                <motion.span 
-                  className="absolute -bottom-1 left-0 h-[1.5px] bg-gradient-to-r from-cyan-400 to-blue-400"
-                  initial={{ width: '0%' }}
-                  whileHover={{ width: '100%' }}
-                  transition={{ duration: 0.3 }}
-                  style={{ width: 0 }}
-                />
-              </span>
-            </motion.a>
-          </MagneticButton>
-
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-1">
-            {navLinks.map((link, index) => {
-              const isActive = activeSection === link.href.replace('#', '');
-              return (
-                <MagneticButton key={link.label} strength={0.12}>
-                  <motion.button
-                    onClick={() => scrollToSection(link.href)}
-                    className="relative text-sm font-medium tracking-wide px-4 py-2 rounded-full transition-colors duration-300"
-                    initial={{ opacity: 0, y: -20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 * index, duration: 0.5 }}
-                    style={{
-                      color: isActive ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.55)',
-                    }}
-                  >
-                    {link.label}
-                    {/* Animated underline indicator */}
-                    <motion.span
-                      className="absolute bottom-0 left-1/2 -translate-x-1/2 h-[1.5px] rounded-full bg-gradient-to-r from-cyan-400 to-blue-400"
-                      initial={false}
-                      animate={{ 
-                        width: isActive ? '60%' : '0%',
-                        opacity: isActive ? 1 : 0 
-                      }}
-                      transition={{ duration: 0.3, ease: 'easeOut' }}
-                    />
-                  </motion.button>
-                </MagneticButton>
-              );
-            })}
-            
-            {/* CTA Button */}
-            <MagneticButton strength={0.15} className="ml-4">
-              <motion.button
-                onClick={() => scrollToSection('#contact')}
-                className="
-                  px-5 py-2.5
-                  bg-white/[0.08]
-                  backdrop-blur-xl
-                  border border-white/[0.12]
-                  rounded-full
-                  text-white text-sm font-medium
-                  transition-all duration-300
-                  hover:bg-white/[0.15]
-                  hover:border-white/[0.2]
-                  hover:shadow-[0_0_30px_rgba(120,200,255,0.15)]
-                  relative overflow-hidden
-                "
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                {/* Shimmer effect on hover */}
-                <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full hover:translate-x-full transition-transform duration-700" />
-                <span className="relative">Get in Touch</span>
-              </motion.button>
-            </MagneticButton>
-          </div>
-
-          {/* Mobile Menu Button */}
-          <button
-            aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
-            aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden text-white p-2"
-          >
-            {mobileOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </div>
-      </motion.nav>
-
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3, ease: [0.25, 0.1, 0.25, 1] }}
-            className="fixed inset-0 z-40 bg-black/95 backdrop-blur-2xl md:hidden"
-          >
-            <div className="flex flex-col items-center justify-center h-full gap-6">
-              {navLinks.map((link, i) => (
-                <motion.button
-                  key={link.label}
-                  onClick={() => scrollToSection(link.href)}
-                  className="text-white text-2xl font-medium"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.08, duration: 0.4 }}
-                >
-                  {link.label}
-                </motion.button>
-              ))}
-              <motion.button
-                onClick={() => scrollToSection('#contact')}
-                className="mt-4 px-8 py-3 bg-white/10 border border-white/20 rounded-full text-white"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: navLinks.length * 0.08, duration: 0.4 }}
-              >
-                Get in Touch
-              </motion.button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+    <header className="nav" data-tone={state.tone} data-solid={state.solid || undefined}>
+      <div className="shell nav-row">
+        <a className="nav-home" href="#top" onClick={(event) => go(event, 'top')} aria-label="TATMedia, back to the top"><Logo title="" /></a>
+        <nav className="nav-links" aria-label="Main">
+          {links.map((link) => (
+            <a key={link.id} href={`#${link.id}`} onClick={(event) => go(event, link.id)} aria-current={state.id === link.id ? 'true' : undefined}>{link.label}</a>
+          ))}
+          <a className="btn btn-quiet" href="#contact" onClick={(event) => go(event, 'contact')}>Start a project</a>
+        </nav>
+        <Dialog.Root open={open} onOpenChange={setOpen}>
+          <Dialog.Trigger className="nav-menu" aria-label="Open menu"><Menu size={24} /></Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Content className="menu" data-lenis-prevent aria-describedby={undefined} onCloseAutoFocus={(event) => event.preventDefault()}>
+              <Dialog.Title className="sr-only">Menu</Dialog.Title>
+              <div className="menu-top">
+                <Logo title="" />
+                <Dialog.Close className="nav-menu" aria-label="Close menu"><X size={24} /></Dialog.Close>
+              </div>
+              <nav aria-label="Main">
+                {links.map((link) => <a key={link.id} className="display" href={`#${link.id}`} onClick={(event) => go(event, link.id)}>{link.label}</a>)}
+              </nav>
+              <div className="menu-foot">
+                <a className="btn btn-main" href="#contact" onClick={(event) => go(event, 'contact')}>Start a project <Swap /></a>
+                <a className="link" href={`mailto:${contact.email}`}>{contact.email}</a>
+              </div>
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
+      </div>
+      <div ref={bar} className="nav-line" aria-hidden="true">
+        <motion.span className="nav-line-fill" style={{ scaleX: fill }} />
+        {cuts.map((at) => <span key={at} className="nav-line-cut" style={{ left: `${at * 100}%` }} />)}
+        <motion.span className="nav-head" style={{ x: head }} />
+      </div>
+    </header>
   );
-};
-
-export default Navigation;
+}

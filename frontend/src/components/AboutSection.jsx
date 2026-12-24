@@ -1,96 +1,34 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { aboutContent } from '../data/mock';
-import GlassCard from './GlassCard';
-import AnimatedCounter from './ui/AnimatedCounter';
-import SmoothReveal from './ui/SmoothReveal';
-import TextReveal from './ui/TextReveal';
+import { experience } from '../data/site';
+import CutHeading from './ui/CutHeading';
 
-const AboutSection = () => {
+export default function AboutSection() {
   return (
-    <section className="relative py-32 overflow-hidden">
-      {/* Background */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black via-[#050508] to-black" />
-      
-      {/* Subtle ambient orb */}
-      <motion.div
-        className="absolute top-1/3 -right-32 w-[500px] h-[500px] rounded-full pointer-events-none"
-        style={{ background: 'radial-gradient(circle, rgba(34,211,238,0.04) 0%, transparent 70%)' }}
-        animate={{ x: [0, -30, 0], scale: [1, 1.1, 1] }}
-        transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
-      />
-
-      <div className="relative z-10 max-w-6xl mx-auto px-6 lg:px-8">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
-          {/* Text Content */}
-          <div>
-            <SmoothReveal direction="left" blur delay={0}>
-              <span className="text-cyan-400 text-sm font-medium tracking-widest uppercase mb-4 block">
-                About
-              </span>
-            </SmoothReveal>
-            
-            <TextReveal
-              text="Crafting Digital Excellence"
-              highlightWords={['Digital', 'Excellence']}
-              className="text-3xl md:text-4xl lg:text-5xl font-semibold text-white leading-tight mb-8"
-              staggerDelay={0.06}
-              delay={0.1}
-            />
-            
-            <SmoothReveal direction="up" blur delay={0.3}>
-              <p className="text-lg text-white/50 leading-relaxed">
-                {aboutContent.bio}
-              </p>
-            </SmoothReveal>
+    <section id="about" className="section about" data-tone="paper" aria-labelledby="about-heading">
+      <div className="shell">
+        <CutHeading id="about-heading" lines={['I’m Tanvir.', 'I edit like an engineer.']} />
+        <div className="about-grid">
+          <div className="about-copy">
+            <p className="lead">I have a computer science degree, and it shows in the edit. I look at where people leave a video, then fix that second.</p>
+            <p className="soft">The repetitive parts run on Python pipelines I built myself. That leaves more hours for pacing, sound and story.</p>
+            <p className="soft">
+              <strong>58 jobs completed on Upwork</strong>, Top Rated, with a <strong>100% Job Success score</strong>. <strong>More than 5 million views</strong> along the way. I work remotely from Bangladesh, mostly with brands in the US.
+            </p>
           </div>
-
-          {/* Stats Cards — with animated counters and 3D tilt */}
-          <div className="grid gap-4">
-            {aboutContent.stats.map((stat, index) => (
-              <GlassCard 
-                key={stat.label}
-                delay={0.1 * index}
-                className="p-6"
-                glow={index === 0}
-                tilt={true}
-                tiltStrength={6}
-              >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <AnimatedCounter
-                      value={stat.value}
-                      duration={2}
-                      className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent block"
-                    />
-                    <p className="text-white/40 text-sm mt-2 font-medium">
-                      {stat.label}
-                    </p>
-                  </div>
-                  <motion.div 
-                    className="w-16 h-16 rounded-full bg-gradient-to-br from-cyan-500/20 to-blue-500/10 flex items-center justify-center"
-                    animate={{ 
-                      boxShadow: [
-                        '0 0 20px rgba(34,211,238,0.1)',
-                        '0 0 40px rgba(34,211,238,0.2)',
-                        '0 0 20px rgba(34,211,238,0.1)',
-                      ]
-                    }}
-                    transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-                  >
-                    <div className="w-3 h-3 bg-cyan-400 rounded-full animate-pulse" />
-                  </motion.div>
+          <ol className="jobs">
+            {experience.map((job) => (
+              <li key={job.where} className="job">
+                <span className="job-when tc">{job.when}</span>
+                <div>
+                  <h3>{job.where}</h3>
+                  <p>{job.role}</p>
+                  <p className="soft">{job.note}</p>
                 </div>
-              </GlassCard>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </div>
-      
-      {/* Section separator */}
-      <div className="absolute bottom-0 left-0 right-0 section-separator" />
     </section>
   );
-};
-
-export default AboutSection;
+}
