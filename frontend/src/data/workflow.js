@@ -8,7 +8,7 @@ export const film = films.find((entry) => entry.id === 'ai-ugc');
 // Socialinsider: average three-second skip rate between 60.5% and 65.5% by account size,
 // from 9,771,822 Reels. Updated 3 December 2026.
 export const source = {
-  label: 'Socialinsider, 9.7 million Reels, 2026',
+  label: 'Socialinsider, 9.7\u00a0million\u00a0Reels,\u00a02026',
   href: 'https://www.socialinsider.io/blog/instagram-reels-statistics/',
 };
 

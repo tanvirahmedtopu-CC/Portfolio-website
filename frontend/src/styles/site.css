@@ -368,6 +368,7 @@ canvas {
   inset: 0;
 }
 .loader-edge {
+  inset: 1px; /* never peeks out from behind the cover on screens with fractional pixels */
   background: var(--cyan);
 }
 .loader-cover {
@@ -579,8 +580,8 @@ canvas {
   position: relative;
   display: flex;
   align-items: flex-end;
-  min-height: 75vh;
-  min-height: 75svh;
+  min-height: calc(75vh + env(safe-area-inset-top, 0px));
+  min-height: calc(75svh + env(safe-area-inset-top, 0px));
   overflow: clip;
   background: var(--ink) !important;
 }

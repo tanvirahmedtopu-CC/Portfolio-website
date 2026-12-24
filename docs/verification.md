@@ -1,27 +1,25 @@
 # Verification, December 24, 2026
 
-The redesign, checked on a production build served locally. It has not been pushed or deployed. Everything below ran in headless Chromium.
+The redesign with Anton and Inter, glass, the film cards and HP, checked on a production build served locally. It has not been pushed or deployed. Chromium unless it says otherwise.
 
 ## Passed
 
 - `npm run build` compiles with no warnings.
-- Hero: the `TubesBackground` code is byte-identical to `main`. With software WebGL the tubes run, clicks change their colors, and the console is clean, on desktop and at 390 px.
-- The work screen (heading, player, all three tracks) fits in one window at 1920 x 970, 1440 x 900, 1440 x 789, 1440 x 741, 1536 x 730, 1536 x 682, 1366 x 650, 1366 x 602, 1200 x 609 and 1280 x 600.
-- An opened film shows whole, vertical and landscape, at those sizes and at 390 x 844, 390 x 664, 360 x 640, 320 x 568 and 844 x 390.
-- Timeline: hovering scrubs, resting plays on from that second, a click opens the film with sound. Next, previous, pause and close work, focus returns to the button, and the page scrolls again.
-- Phone strip: a swipe scrubs, letting go plays on from there, a tap opens the film with sound, and the page stays put.
-- Brands: scrolling, hovering and clicking each pick the right profile. The phone's top stays below the menu for all ten.
-- Menu links land with the heading in view on desktop, on phone and with reduced motion.
-- Services links open the right category. Copy address copies. An empty form marks name, email and message. A full one opens an email draft with the right text.
-- Keyboard: 55 stops, each visible with a focus ring.
-- Reduced motion: no smooth scroll, no tubes, nothing plays by itself, and the player still works.
-- No sideways scroll at 320, 390 and 1440 px, five font sizes at most, and no button text wraps.
-- Scrolling top to bottom in 18 seconds with the tubes off: 16.7 ms median frame, 17 ms worst, no long tasks, layout shift 0.008.
+- Hero: the `TubesBackground` code is byte-identical to `main`. With software WebGL the tubes run and the console is clean, on desktop and at 393 px.
+- Work: the headline is whole and clear of the cards at 1920 x 1080, 1440 x 900, 1280 x 720, 1024 x 768, 900 x 1100 and 870 x 700. Dragging, arrow keys and swiping turn the ring, hovering a clip scrubs it, a click opens the film with sound, and the deck slides under the menu when you scroll on.
+- Player: every film is whole and touches nothing in 12 windows from 1920 x 970 to 860 x 860, and on phones at 430 x 760, 393 x 852, 393 x 714, 393 x 660, 390 x 664, 360 x 640, 320 x 568, 844 x 390 and 667 x 375. Escape closes it and focus returns to the button.
+- Phone menu: folds while reading on, keeps the current name in the middle, opens when you scroll back or tap it, at 393 x 660, 320 x 568 and 844 x 390. On a phone held sideways it sits in the corner, clear of the film bar (932 x 430, 852 x 340, 844 x 390, 667 x 375).
+- Brands, Services, the workflow steps, copy address, the form and the footer mark all do what they should. Services links land exactly on the right films.
+- Words on glass: at least 5 to 1 contrast against whatever passes behind them, measured down the whole page at 1440 x 900 and 393 x 714.
+- Reduced motion: no smooth scroll, no tubes, nothing plays by itself, and the player still works. Reduced transparency and higher contrast get solid surfaces.
+- No sideways scroll at 320, 390 and 1440 px, five font sizes at most, a visible focus ring everywhere, and no button text wraps.
+- Speed, scrolling the whole page in 14 seconds on a machine without a graphics card, tubes off: phone 16.7 ms median and 17 ms worst. Computer 16.7 ms median, with single frames up to 67 ms where large glass cards pass over the films. Without glass every frame is 17 ms. When frames stay slow the page switches to the simpler glass by itself.
+- WebKitGTK 2.52, the engine family of Safari: type, glass, cards, film wall and player look right at 1440 x 1000 and 393 x 714.
 
 ## Not tested
 
-- Real iPhone, iPad and Android devices, Safari and Firefox.
-- Frame rate with the tubes on a real graphics card. The test machine draws WebGL in software.
+- Real iPhone, iPad and Android devices, Safari itself, and Firefox.
+- Frame rate with the tubes and the glass on a real graphics card.
 - Sending the contact form end to end. It opens an email draft in the visitor's own app and has no server.
 
 ---
