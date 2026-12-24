@@ -11,7 +11,7 @@ export default function Footer() {
           <span>Powered by AI. Directed by instinct.</span>
         </div>
         <button type="button" className="footer-mark" onClick={() => scrollToSection('#top')} aria-label="Back to the top">
-          <Logo title="" className="" />
+          <Logo title="" arrive />
         </button>
       </div>
     </footer>

@@ -12,7 +12,11 @@ Where the facts on the page come from. Recheck them when updating the site.
 ## Brands
 
 - Follower counts are read from the profile screenshots shown next to them (February 2026). The total adds them up without HP.
-- HP: a how-to explainer for the Tech Takes YouTube channel. The picture is the video's thumbnail.
+- HP: a how-to explainer for the Tech Takes YouTube channel. The film was supplied by Tanvir in December 2026. The picture is the video's thumbnail.
+
+## Work
+
+- 13:37 is the total length of the thirteen films, added up from `timeline.json`.
 
 ## About
 

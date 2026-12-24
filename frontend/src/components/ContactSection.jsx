@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Check, Copy, Github, Instagram } from 'lucide-react';
 import { contact, services } from '../data/site';
+import * as lens from '../lib/glass';
 import CutHeading from './ui/CutHeading';
 import { Swap } from './ui/Icons';
 
@@ -81,7 +82,7 @@ export default function ContactSection() {
               <textarea id="contact-message" name="message" rows={5} placeholder="The brand, the video, the deadline" required />
             </div>
             <div className="form-end">
-              <button type="submit" className="btn btn-main">Open email draft <Swap /></button>
+              <button ref={lens.pill} type="submit" className="btn glass btn-main">Open email draft <Swap /></button>
               <p className="label soft" role="status">
                 {opened ? `Finish sending it in your email app. If nothing opened, write to ${contact.email}. Your message is still here.` : 'Opens your email app with everything filled in.'}
               </p>

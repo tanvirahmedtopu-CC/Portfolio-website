@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import navigateToSection from '../lib/scrollToSection';
+import * as lens from '../lib/glass';
 import MagneticButton from './ui/MagneticButton';
 import { Play, Swap } from './ui/Icons';
 
@@ -147,10 +148,10 @@ const HeroSection = ({ started }) => {
             transition={{ duration: 1, delay: 1.1 }}
           >
             <MagneticButton strength={0.15}>
-              <a className="btn btn-main" href="#portfolio" onClick={(event) => go(event, '#portfolio')}><Play /> Watch the work</a>
+              <a ref={lens.pill} className="btn glass btn-main" href="#portfolio" onClick={(event) => go(event, '#portfolio')}><Play /> Watch the work</a>
             </MagneticButton>
             <MagneticButton strength={0.15}>
-              <a className="btn btn-quiet" href="#contact" onClick={(event) => go(event, '#contact')}>Start a project <Swap /></a>
+              <a ref={lens.pill} className="btn glass" href="#contact" onClick={(event) => go(event, '#contact')}>Start a project <Swap /></a>
             </MagneticButton>
           </motion.div>
         </div>

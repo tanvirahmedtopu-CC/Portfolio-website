@@ -28,13 +28,9 @@ export const lanes = kinds.map((kind) => {
   return { ...kind, films: list, seconds: sum(list) };
 });
 
+// Track by track. The cards stand in this order too, in a ring: after the last film comes the first.
 export const ordered = lanes.flatMap((lane) => lane.films);
 export const totalSeconds = sum(films);
-
-// The idle tour alternates categories so all three show up early.
-export const tour = Array.from({ length: Math.max(...lanes.map((lane) => lane.films.length)) })
-  .flatMap((_, i) => lanes.map((lane) => lane.films[i]))
-  .filter(Boolean);
 
 export const clock = (seconds) => {
   const s = Math.max(0, Math.round(seconds));

@@ -1,27 +1,30 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useReducedMotion } from 'framer-motion';
+import { animate, useMotionValue, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Pause } from 'lucide-react';
-import { lanes, tour, ordered, totalSeconds, clock, spoken, archives } from '../data/films';
-import MonitorEngine, { loadImage } from '../lib/monitor';
+import { lanes, ordered, totalSeconds, clock, archives } from '../data/films';
+import MonitorEngine from '../lib/monitor';
+import * as lens from '../lib/glass';
 import useMediaQuery from '../hooks/useMediaQuery';
 import CutHeading from './ui/CutHeading';
+import Choices from './ui/Choices';
 import { Play } from './ui/Icons';
+import Deck from './work/Deck';
 import Lanes from './work/Lanes';
 import Strip from './work/Strip';
 import '../styles/work.css';
 
-const after = (list, film) => list[(list.findIndex((entry) => entry.id === film.id) + 1) % list.length];
+const step = (film, by) => ordered[(ordered.indexOf(film) + by + ordered.length) % ordered.length];
 
 export default function PortfolioSection({ onWatch, playing, pick }) {
   const wide = useMediaQuery('(min-width: 860px)');
   const reduced = useReducedMotion();
-  const [film, setFilm] = useState(tour[0]);
+  const [film, setFilm] = useState(ordered[0]);
   const [touring, setTouring] = useState(() => !navigator.connection?.saveData);
-  const [landscape, setLandscape] = useState(false);
 
+  const head = useRef(null);
   const stage = useRef(null);
-  const canvas = useRef(null);
-  const video = useRef(null);
+  const deck = useRef(null);
+  const play = useRef(null); // the Watch button
   const engine = useRef(null);
   const timeline = useRef(null);
   const timers = useRef({});
@@ -37,19 +40,13 @@ export default function PortfolioSection({ onWatch, playing, pick }) {
     setFilm(next);
     place(next, next.start, true);
     if (live.current.touring) engine.current.preview(next); else engine.current.poster(next);
-    loadImage(after(tour, next).poster);
   }, [place]);
 
-  const advance = useCallback(() => {
-    const { film: now, wide: isWide } = live.current;
-    cue(after(isWide ? tour : lanes.find((lane) => lane.id === now.kind).films, now));
-  }, [cue]);
+  const advance = useCallback(() => cue(step(live.current.film, 1)), [cue]);
 
   useEffect(() => {
     engine.current = new MonitorEngine({
-      canvas: canvas.current,
-      video: video.current,
-      onShape: setLandscape,
+      cardOf: (entry) => deck.current.cardOf(entry),
       onTime: (now, second) => place(now, second),
       // A film scrubbed with the mouse stays on its last frame. Everything else moves on to the next one.
       onEnd: (source) => { if (source === 'preview' || !live.current.wide) advance(); },
@@ -116,69 +113,68 @@ export default function PortfolioSection({ onWatch, playing, pick }) {
     if (next) { if (!engine.current.resume()) cue(film); } else engine.current.stop();
   };
 
+  // The film opens out of the play triangle, or out of the spot on the picture that was pressed.
   const watch = (entry, event) => {
-    const mark = event.currentTarget.querySelector('.play') || event.currentTarget;
-    const rect = mark.getBoundingClientRect();
-    const pointer = mark === event.currentTarget && event.clientX;
+    const mark = event.currentTarget.querySelector('.play');
+    const rect = (mark || event.currentTarget).getBoundingClientRect();
+    const pointer = !mark && event.clientX;
     onWatch(entry, {
       x: pointer ? event.clientX : rect.left + rect.width / 2,
       y: pointer ? event.clientY : rect.top + rect.height / 2,
-      from: event.currentTarget,
+      from: event.currentTarget.matches('button') ? event.currentTarget : play.current,
     });
   };
 
-  const jump = (by) => {
-    const index = ordered.findIndex((entry) => entry.id === film.id);
-    cue(ordered[(index + by + ordered.length) % ordered.length]);
-  };
+  // The bubble over the categories follows the film.
+  const track = useMotionValue(0);
+  useEffect(() => {
+    const move = animate(track, lanes.findIndex((lane) => lane.id === film.kind), reduced ? { duration: 0 } : { type: 'spring', stiffness: 240, damping: 27 });
+    return () => move.stop();
+  }, [film.kind, track, reduced]);
 
   const Timeline = wide ? Lanes : Strip;
 
   return (
     <section id="portfolio" className="section work" data-tone="ink" aria-labelledby="work-heading">
-      <div className="shell work-bench">
-        <div className="work-head">
-          <CutHeading id="work-heading" lines={[`${clock(totalSeconds)} of work.`, 'Scrub through it.']} />
-          <p className="lead soft">
-            {wide
-              ? 'Every film is a clip, every category a track. Move across one to scrub it. Click to watch it with sound.'
-              : 'Pick a track and swipe the strip to scrub. Tap a clip to watch it with sound.'}
-          </p>
+      <div className="work-bench">
+        <div ref={head} className="shell work-head">
+          <CutHeading id="work-heading" lines={[`${clock(totalSeconds)} of\u00a0work.`, 'Scrub through\u00a0it.']} />
+          {!wide && <p className="lead soft">Pick a track, swipe the cards or drag the strip to scrub. Tap a card to watch it with sound.</p>}
         </div>
 
         {!wide && (
-          <div className="tracks" role="group" aria-label="Category">
-            {lanes.map((lane) => (
-              <button key={lane.id} type="button" className="track" aria-pressed={film.kind === lane.id} onClick={() => cue(lane.films[0])}>{lane.label}</button>
-            ))}
+          <div className="shell">
+            <div className="tracks" role="group" aria-label="Category">
+              <Choices at={track} items={lanes}>
+                {lanes.map((lane) => (
+                  <button key={lane.id} type="button" aria-pressed={film.kind === lane.id} onClick={() => cue(lane.films[0])}>{lane.label}</button>
+                ))}
+              </Choices>
+            </div>
           </div>
         )}
 
-        <div ref={stage} className="monitor" data-wide={landscape || undefined}>
-          <div className="monitor-screen">
-            <canvas ref={canvas} aria-hidden="true" />
-            <video ref={video} muted playsInline preload="none" aria-hidden="true" tabIndex={-1} />
-          </div>
+        <div ref={stage}>
+          <Deck ref={deck} film={film} wide={wide} room={head} onPick={cue} onOpen={(event) => watch(film, event)}>
+            <div ref={lens.bar} className="now glass" role="group" aria-label="Now showing">
+              {!reduced && (
+                <button type="button" className="now-key" onClick={toggle} aria-label={touring ? 'Pause previews' : 'Play previews'}>
+                  {touring ? <Pause size={19} fill="currentColor" strokeWidth={0} /> : <Play size={16} />}
+                </button>
+              )}
+              <div key={film.id} className="now-text">
+                <h3>{film.title}</h3>
+                <p>{film.category}</p>
+              </div>
+              <button type="button" className="now-key now-step" onClick={() => cue(step(film, -1))} aria-label="Previous film"><ArrowLeft size={20} /></button>
+              <button type="button" className="now-key now-step" onClick={() => cue(step(film, 1))} aria-label="Next film"><ArrowRight size={20} /></button>
+              <button ref={play} type="button" className="btn btn-main" onClick={(event) => watch(film, event)} aria-label={`Watch ${film.title} with sound`}><Play key={film.id} /> Watch</button>
+            </div>
+          </Deck>
         </div>
 
-        <div className="work-now">
-          <div className="work-title" aria-live="off">
-            <h3 className="title">{film.title}</h3>
-            <p className="soft">{film.category}, {spoken(film.seconds)}</p>
-          </div>
-          <div className="work-controls">
-            <button type="button" className="btn btn-main" onClick={(event) => watch(film, event)}><Play /> <span>Watch<small> with sound</small></span></button>
-            <button type="button" className="btn btn-quiet btn-round" onClick={() => jump(-1)} aria-label="Previous film"><ArrowLeft size={20} /></button>
-            <button type="button" className="btn btn-quiet btn-round" onClick={() => jump(1)} aria-label="Next film"><ArrowRight size={20} /></button>
-            {!reduced && (
-              <button type="button" className="btn btn-quiet btn-round" onClick={toggle} aria-label={touring ? 'Pause previews' : 'Play previews'}>
-                {touring ? <Pause size={18} fill="currentColor" strokeWidth={0} /> : <Play size={16} />}
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div className="work-timeline">
+        <div className="shell work-timeline">
+          {wide && <p className="work-hint label soft">Move across a clip to scrub it. Click to watch with sound.</p>}
           <Timeline ref={timeline} film={film} onScrub={scrub} onLeave={leave} onRest={settle} onPick={cue} onOpen={watch} />
         </div>
       </div>

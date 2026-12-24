@@ -1,8 +1,9 @@
-// Drives the picture above the timeline. Three sources, one screen:
+// Drives the picture on the film cards. Three sources, always on the card of the film that is up:
 //   still(film, second)  the frame at that second, from the film's frame sheet
 //   preview(film)        a silent six seconds, starting on the poster frame
 //   play(film, second)   the full film, muted, from that second
-// The canvas always holds the last good frame, so a swap never flashes.
+// Every card has its poster, and a canvas on top that holds the last good frame, so a swap never flashes.
+// There is only one video element. It moves to whichever card needs it.
 
 const cache = new Map();
 
@@ -18,9 +19,14 @@ export function loadImage(src) {
 }
 
 export default class Monitor {
-  constructor({ canvas, video, onShape, onTime, onEnd }) {
-    Object.assign(this, { canvas, video, onShape, onTime, onEnd });
-    this.context = canvas.getContext('2d');
+  // cardOf(film) gives { screen, canvas }: where that film's picture goes.
+  constructor({ cardOf, onTime, onEnd }) {
+    Object.assign(this, { cardOf, onTime, onEnd });
+    const video = document.createElement('video');
+    Object.assign(video, { muted: true, playsInline: true, preload: 'none', tabIndex: -1 });
+    ['muted', 'playsinline'].forEach((name) => video.setAttribute(name, '')); // Safari reads the attributes
+    video.setAttribute('aria-hidden', 'true');
+    this.video = video;
     this.turn = 0;      // every new request makes older ones stale
     this.source = null; // 'preview' | 'film' | null
     this.film = null;
@@ -30,64 +36,73 @@ export default class Monitor {
     video.addEventListener('ended', this.ended);
   }
 
-  draw(film, image, frame) {
+  draw(film, image, w, h, x = 0, y = 0) {
+    const { canvas } = this.cardOf(film);
     const wide = film.ratio > 1;
     const width = wide ? 960 : 540;
     const height = wide ? 540 : 960;
-    if (this.canvas.width !== width) { this.canvas.width = width; this.canvas.height = height; }
-    const { cols, rows } = film;
-    const w = frame === undefined ? image.naturalWidth : image.naturalWidth / cols;
-    const h = frame === undefined ? image.naturalHeight : image.naturalHeight / rows;
-    const x = frame === undefined ? 0 : (frame % cols) * w;
-    const y = frame === undefined ? 0 : Math.floor(frame / cols) * h;
-    this.context.drawImage(image, x, y, w, h, 0, 0, width, height);
-    this.onShape(wide);
+    if (canvas.width !== width) { canvas.width = width; canvas.height = height; }
+    canvas.getContext('2d').drawImage(image, x, y, w, h, 0, 0, width, height);
+    canvas.style.transition = 'none';
+    canvas.style.opacity = 1;
   }
 
+  // Take the video off, leaving its last frame behind so nothing jumps.
   cover() {
+    const { video } = this;
+    if (this.source && video.videoWidth) this.draw(this.film, video, video.videoWidth, video.videoHeight);
     this.source = null;
-    this.video.style.opacity = 0;
-    this.video.pause();
+    video.style.opacity = 0;
+    video.pause();
+  }
+
+  // The card that loses its turn goes back to its poster while it moves aside.
+  turnTo(film) {
+    this.cover();
+    if (this.film && this.film !== film) this.rest(this.film);
+    this.film = film;
+    return ++this.turn;
+  }
+
+  rest(film) {
+    const { canvas } = this.cardOf(film);
+    canvas.style.transition = 'opacity 450ms ease';
+    canvas.style.opacity = 0;
   }
 
   still(film, second) {
-    const turn = ++this.turn;
-    this.film = film;
-    this.cover();
+    const turn = this.turnTo(film);
     const frame = Math.min(film.frames - 1, Math.max(0, Math.floor((second / film.seconds) * film.frames)));
+    const show = (image) => {
+      if (!image || turn !== this.turn) return;
+      const w = image.naturalWidth / film.cols;
+      const h = image.naturalHeight / film.rows;
+      this.draw(film, image, w, h, (frame % film.cols) * w, Math.floor(frame / film.cols) * h);
+    };
     const sheet = loadImage(film.sheet);
-    if (sheet.ready) { this.draw(film, sheet.image, frame); return; }
-    const poster = loadImage(film.poster);
-    if (poster.ready) this.draw(film, poster.image);
-    else poster.promise.then((image) => { if (image && turn === this.turn && !sheet.ready) this.draw(film, image); });
-    sheet.promise.then((image) => { if (image && turn === this.turn) this.draw(film, image, frame); });
-  }
-
-  async preview(film) {
-    const turn = ++this.turn;
-    this.film = film;
-    this.cover();
-    const image = await loadImage(film.poster).promise;
-    if (turn !== this.turn) return;
-    if (image) this.draw(film, image);
-    this.start(turn, film.preview, 0, 'preview');
+    if (sheet.ready) show(sheet.image); else sheet.promise.then(show);
   }
 
   poster(film) {
-    const turn = ++this.turn;
-    this.film = film;
-    this.cover();
-    loadImage(film.poster).promise.then((image) => { if (image && turn === this.turn) this.draw(film, image); });
+    this.turnTo(film);
+    this.rest(film);
+  }
+
+  async preview(film) {
+    const turn = this.turnTo(film);
+    this.rest(film);
+    await loadImage(film.poster).promise;
+    if (turn === this.turn) this.start(turn, film.preview, 0, 'preview');
   }
 
   play(film, second) {
-    const turn = ++this.turn;
-    this.film = film;
-    this.start(turn, film.full, second, 'film');
+    if (this.film !== film) this.turnTo(film);
+    this.start(++this.turn, film.full, second, 'film');
   }
 
   start(turn, src, second, source) {
-    const { video } = this;
+    const { video, film } = this;
+    const { screen } = this.cardOf(film);
     const stale = () => turn !== this.turn;
     const reveal = () => {
       if (stale()) return;
@@ -108,6 +123,7 @@ export default class Monitor {
       video.addEventListener('seeked', begin, { once: true });
       video.currentTime = second;
     };
+    if (video.parentNode !== screen) screen.append(video);
     const url = new URL(src, document.baseURI).href;
     if (video.src === url && video.readyState >= 1) { if (second) seek(); else { video.currentTime = 0; begin(); } return; }
     video.addEventListener('loadedmetadata', seek, { once: true });
@@ -147,5 +163,6 @@ export default class Monitor {
     this.video.pause();
     this.video.removeAttribute('src');
     this.video.load();
+    this.video.remove();
   }
 }

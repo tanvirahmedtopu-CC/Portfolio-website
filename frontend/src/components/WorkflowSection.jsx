@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { steps, source, film } from '../data/workflow';
 import useMediaQuery from '../hooks/useMediaQuery';
+import * as lens from '../lib/glass';
 import CutHeading from './ui/CutHeading';
 import { Play } from './ui/Icons';
 import Stage from './workflow/Stage';
@@ -62,7 +63,7 @@ export default function WorkflowSection({ onWatch }) {
                   <div><dt>Tools</dt><dd>{item.tools}</dd></div>
                 </dl>
                 {i === steps.length - 1 && (
-                  <button type="button" className="btn btn-main" onClick={watch}><Play /> Watch the finished film</button>
+                  <button ref={lens.pill} type="button" className="btn glass btn-main" onClick={watch}><Play /> Watch the finished film</button>
                 )}
               </li>
             ))}

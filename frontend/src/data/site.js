@@ -6,11 +6,11 @@ export const contact = {
   github: { label: '@tanvirahmedtopu', href: 'https://github.com/tanvirahmedtopu' },
 };
 
-// Order matters: this is the page, top to bottom. The nav line draws one chapter each.
+// Order matters: this is the page, top to bottom. Every label gets a place in the menu.
 export const chapters = [
   { id: 'top', tone: 'ink' },
   { id: 'portfolio', label: 'Work', tone: 'ink' },
-  { id: 'ai', label: 'AI workflow', tone: 'ink' },
+  { id: 'ai', label: 'AI workflow', short: 'AI', tone: 'ink' },
   { id: 'social-media', label: 'Brands', tone: 'paper' },
   { id: 'about', label: 'About', tone: 'paper' },
   { id: 'services', label: 'Services', tone: 'ink' },
@@ -27,7 +27,8 @@ export const brands = [
     short: 'Tech Takes explainer',
     cover: shot('hp-tech-takes'),
     coverTitle: 'HP Printer to WiFi: 4 easy methods',
-    credits: ['Script pacing', 'AI voiceover', 'Motion graphics', 'Final edit'],
+    credits: 'Script pacing, AI voiceover, motion graphics and the final edit.',
+    film: 'hp-printer',
   },
   { name: 'Big Life Journal', platform: 'Instagram', followers: 1500000, shots: [shot('big-life-journal')] },
   { name: 'The Edge of Show', platform: 'YouTube', followers: 132000, shots: [shot('edge-of-show')] },

@@ -18,7 +18,7 @@ export default function Loader({ onOpen }) {
   useEffect(() => {
     let live = true;
     let controls;
-    const hold = new Promise((resolve) => setTimeout(resolve, 350));
+    const hold = new Promise((resolve) => setTimeout(resolve, 640)); // one turn of the mark
     Promise.all([fontsReady(), hold]).then(() => {
       if (!live) return;
       onOpen();
@@ -46,7 +46,7 @@ export default function Loader({ onOpen }) {
   return (
     <div className="loader" aria-hidden="true">
       <div ref={edge} className="loader-edge" />
-      <div ref={cover} className="loader-cover"><Logo title="" /></div>
+      <div ref={cover} className="loader-cover"><Logo title="" turn="once" /></div>
     </div>
   );
 }

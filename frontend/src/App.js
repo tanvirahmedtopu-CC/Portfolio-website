@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import './styles/site.css';
+import './styles/glass.css';
 
 import useSmoothScroll from './hooks/useSmoothScroll';
 import Loader from './components/Loader';
@@ -28,12 +29,12 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <a className="skip-link" href="#portfolio">Skip to the work</a>
       <Loader onOpen={start} />
-      <Navigation />
+      <Navigation shown={started} />
       <main>
         <HeroSection started={started} />
         <PortfolioSection onWatch={watch} playing={playing} pick={pick} />
         <WorkflowSection onWatch={watch} />
-        <BrandsSection />
+        <BrandsSection onWatch={watch} />
         <AboutSection />
         <ServicesSection onPick={(kind) => setPick({ kind })} />
         <ContactSection />

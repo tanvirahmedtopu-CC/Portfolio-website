@@ -1,11 +1,13 @@
 /* ─── AI workflow: one stage, the same objects from first Reel to final cut ── */
 .source {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
+}
+.source svg {
+  display: inline-block;
+  margin-left: 4px;
+  vertical-align: -0.06em;
 }
 .flow-grid {
   margin-top: clamp(32px, 6vw, 72px);
@@ -16,7 +18,7 @@
   top: var(--nav-h);
   z-index: 1;
   margin-inline: calc(-1 * var(--gutter));
-  padding: 16px var(--gutter) 28px;
+  padding: 24px var(--gutter) 28px;
   background: linear-gradient(to bottom, var(--ink) 0%, var(--ink) 94%, rgb(7 8 12 / 0.86) 96%, rgb(7 8 12 / 0.4) 98%, rgb(7 8 12 / 0) 100%);
 }
 .stage {
