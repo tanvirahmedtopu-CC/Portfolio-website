@@ -513,15 +513,23 @@ canvas {
     height: calc(var(--key) - var(--small) * 8px);
     padding: 5px;
     border-radius: 999px;
-    overflow-x: clip; /* names never stick out of the pill while it folds; the playhead above it still shows */
   }
   .nav-bar nav {
     flex: none;
   }
   /* Folded, the row slides so the current name stays in the middle of the pill, like film under a playhead. */
   .nav .choices {
+    --slide: calc(var(--small) * (var(--pill) - 10px - var(--l) - var(--r)) / 2);
     width: calc(var(--bar) - 10px);
-    transform: translateX(calc(var(--small) * (var(--pill) - 10px - var(--l) - var(--r)) / 2));
+    transform: translateX(var(--slide));
+  }
+  /* While it folds, the names end at the edge of the pill. Overflow on the pill would do it too, but Safari then also
+     cuts off the playhead above it. */
+  .nav .choices > .choices-row {
+    clip-path: inset(-5px calc(var(--small) * (var(--bar) - var(--pill)) + var(--slide) - 5px) -5px calc(-5px - var(--slide)) round 999px);
+  }
+  .nav .choices:has(:focus-visible) > .choices-row {
+    clip-path: none;
   }
   .nav .choices-row > * {
     min-width: 44px;
