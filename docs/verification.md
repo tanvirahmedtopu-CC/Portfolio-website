@@ -1,6 +1,6 @@
 # Verification, December 24, 2026
 
-The redesign with Anton and Inter, glass, the film cards and HP, checked on a production build served locally. It has not been pushed or deployed. Chromium unless it says otherwise.
+The redesign with Anton and Inter, glass, the film cards and HP, checked on a production build served locally, then published on December 25, 2026. Chromium unless it says otherwise.
 
 ## Passed
 
