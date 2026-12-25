@@ -22,4 +22,4 @@ Where the facts on the page come from. Recheck them when updating the site.
 
 - Experience: the public CV, October 2026.
 - 58 completed jobs, Top Rated, 100% Job Success: the Upwork profile, December 2026.
-- More than 5 million views: the previous version of this site and the public CV.
+- More than 30 million views: the Upwork profile, December 2026.

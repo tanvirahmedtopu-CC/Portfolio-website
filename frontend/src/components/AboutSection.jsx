@@ -12,7 +12,7 @@ export default function AboutSection() {
             <p className="lead">I have a computer science degree, and it shows in the edit. I look at where people leave a video, then fix that second.</p>
             <p className="soft">The repetitive parts run on Python pipelines I built myself. That leaves more hours for pacing, sound and story.</p>
             <p className="soft">
-              <strong>58 jobs completed on Upwork</strong>, Top Rated, with a <strong>100% Job Success score</strong>. <strong>More than 5 million views</strong> along the way. I work remotely from Bangladesh, mostly with brands in the US.
+              <strong>58 jobs completed on Upwork</strong>, Top Rated, with a <strong>100% Job Success score</strong>. <strong>More than 30 million views</strong> along the way. I work remotely from Bangladesh, mostly with brands in the US.
             </p>
           </div>
           <ol className="jobs">
