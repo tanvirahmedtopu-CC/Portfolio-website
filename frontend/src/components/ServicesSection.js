@@ -29,7 +29,7 @@ export default function ServicesSection({ onPick }) {
 
   // Have the posters ready before the wall comes on screen.
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => {
+    const observer = new IntersectionObserver((list) => { const entry = list[list.length - 1];
       if (!entry.isIntersecting) return;
       ordered.forEach((film) => loadImage(film.poster));
       observer.disconnect();
@@ -58,7 +58,7 @@ export default function ServicesSection({ onPick }) {
   return (
     <section id="services" className="section services" data-tone="ink" aria-labelledby="services-heading">
       <div className="shell">
-        <CutHeading id="services-heading" lines={['What you can', 'hire me for.']} />
+        <CutHeading id="services-heading" lines={['What you can hire me for.']} />
       </div>
       <div ref={stage} className="services-stage">
         <div className="wall-track" aria-hidden="true">

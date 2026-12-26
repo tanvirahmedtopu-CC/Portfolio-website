@@ -6,8 +6,8 @@ Where the facts on the page come from. Recheck them when updating the site.
 
 - Tools are named without version numbers, so the page does not go out of date with every release. They describe what is in the toolkit, not a claim that every sample was made with a particular one.
 - "More than 60% of Reel plays are skipped within three seconds": Socialinsider, average three-second skip rate between 60.5% and 65.5% depending on account size, from 9,771,822 Reels. Updated December 3, 2026. https://www.socialinsider.io/blog/instagram-reels-statistics/
-- The frames, captions, waveform and finished cut are from the film "The turmeric mask" (`ai-ugc`). The competitor Reels are drawings, not anybody's videos, and their view bars are only an illustration.
-- The second hook is the film's real opening line. The other two are examples.
+- The frames, captions, waveform and finished cut are from the film "The turmeric mask" (`ai-ugc`). The competitor Reels are drawings, not anybody's videos. Their view counts are made up to explain the step, and the page labels them "Example numbers". The storyboard pictures are drawn from the film's own shots by `scripts/prepare-storyboard.py`.
+- "If you have dark spots left over from acne..." is the film's real opening line.
 
 ## Brands
 

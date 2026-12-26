@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { steps, source, film } from '../data/workflow';
 import useMediaQuery from '../hooks/useMediaQuery';
@@ -9,30 +9,29 @@ import Stage from './workflow/Stage';
 import '../styles/workflow.css';
 
 export default function WorkflowSection({ onWatch }) {
-  const wide = useMediaQuery('(min-width: 960px)');
-  const [step, setStep] = useState(-1);
-  const [visible, setVisible] = useState(false);
-  const stage = useRef(null);
+  const wide = useMediaQuery('(min-width: 960px), (min-width: 640px) and (max-height: 500px)');
+  const [step, setStep] = useState(0);
   const items = useRef([]);
 
-  // The step being read decides what the stage shows.
+  // How far the reader is, from 0 to 4: the steps pass a line on the screen, and the stage plays along.
+  const read = useCallback(() => {
+    const mark = window.innerHeight * (wide ? 0.5 : 0.56);
+    const boxes = items.current.map((item) => item.getBoundingClientRect());
+    const past = boxes.findIndex((box) => box.bottom > mark);
+    if (past < 0) return boxes.length;
+    const { top, height } = boxes[past];
+    const rest = past === boxes.length - 1 ? window.innerHeight * (wide ? 0.5 : 0.35) : 0; // the story ends while the stage still stands
+    return past + Math.min(1, Math.max(past ? 0 : -0.6, (mark - top) / (height - rest)));
+  }, [wide]);
+
+  // The step being read is lit.
   useEffect(() => {
-    const margin = wide ? '-48% 0px -48% 0px' : '-72% 0px -24% 0px';
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => { if (entry.isIntersecting) setStep(Number(entry.target.dataset.step)); });
-    }, { rootMargin: margin });
+    }, { rootMargin: wide ? '-50% 0px -49% 0px' : '-56% 0px -43% 0px' });
     items.current.forEach((item) => observer.observe(item));
     return () => observer.disconnect();
   }, [wide]);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => {
-      setVisible(entry.isIntersecting);
-      if (entry.isIntersecting) setStep((now) => Math.max(0, now));
-    }, { threshold: 0.45 });
-    observer.observe(stage.current);
-    return () => observer.disconnect();
-  }, []);
 
   const watch = (event) => {
     const rect = event.currentTarget.querySelector('.play').getBoundingClientRect();
@@ -50,21 +49,20 @@ export default function WorkflowSection({ onWatch }) {
           </p>
         </div>
         <div className="flow-grid">
-          <div ref={stage} className="flow-stage">
-            <Stage step={step} phone={!wide} visible={visible} />
+          <div className="flow-stage">
+            <Stage read={read} step={step} />
           </div>
           <ol className="flow-steps">
             {steps.map((item, i) => (
               <li key={item.id} ref={(el) => { items.current[i] = el; }} className="flow-step" data-step={i} data-active={step === i || undefined}>
-                <h3 className="title">{item.title}</h3>
-                <p>{item.text}</p>
-                <dl>
-                  <div><dt>You get</dt><dd>{item.get}</dd></div>
-                  <div><dt>Tools</dt><dd>{item.tools}</dd></div>
-                </dl>
-                {i === steps.length - 1 && (
-                  <button ref={lens.pill} type="button" className="btn glass btn-main" onClick={watch}><Play /> Watch the finished film</button>
-                )}
+                <div className="flow-text">
+                  <h3 className="title">{item.title}</h3>
+                  <p>{item.text}</p>
+                  <p className="label tools">{item.tools}</p>
+                  {i === steps.length - 1 && (
+                    <button ref={lens.pill} type="button" className="btn glass btn-main" onClick={watch}><Play /> Watch the finished film</button>
+                  )}
+                </div>
               </li>
             ))}
           </ol>

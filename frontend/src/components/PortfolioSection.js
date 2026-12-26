@@ -64,10 +64,10 @@ export default function PortfolioSection({ onWatch, playing, pick }) {
   }, [cue]);
 
   useEffect(() => {
-    const near = new IntersectionObserver(([entry]) => {
+    const near = new IntersectionObserver((list) => { const entry = list[list.length - 1];
       if (entry.isIntersecting) { engine.current.poster(live.current.film); place(live.current.film, live.current.film.start, true); near.disconnect(); }
     }, { rootMargin: '600px' });
-    const view = new IntersectionObserver(([entry]) => { seen.current = entry.isIntersecting; sync(); }, { threshold: 0.4 });
+    const view = new IntersectionObserver((list) => { const entry = list[list.length - 1]; seen.current = entry.isIntersecting; sync(); }, { threshold: 0.4 });
     near.observe(stage.current);
     view.observe(stage.current);
     document.addEventListener('visibilitychange', sync);

@@ -1,3 +1,18 @@
+# Verification, December 26, 2026: headlines, alignment and the 3D workflow
+
+Checked on a production build served locally. Not live yet. Chromium unless it says otherwise.
+
+- Headlines: every sentence sits on one line, inside the screen, in 23 window sizes from 320 x 568 to 2560 x 1300. A line only ends where a sentence ends.
+- One headline size for all sections (the hero is larger), one reading size, five font sizes at most.
+- AI workflow: the story and its twelve captions run the same down and back up, the film plays only at the end, one step's words show at a time, the button opens the film, and the keyboard reaches it. Photographed at 1920 x 970, 1440 x 860, 1366 x 650, 1024 x 768, 820 x 1180, 844 x 390, 393 x 660 and 320 x 568.
+- Without motion or without WebGL four still pictures take the scene's place and every caption still matches its step. With reduced motion all step texts are visible.
+- Scrolling through the workflow on a machine without a graphics card: 16.7 ms median, 33 ms at the 95th percentile, single frames up to 117 ms, about 1 ms of script per frame. The 3D code (three.js, about 146 KB compressed) is fetched only when the section is near, and nothing is drawn once it is off screen.
+- Words on glass: at least 5.2 to 1. Hero intro: at least 5.3 to 1 at 393 x 714 and 12 to 1 at 1440 x 900.
+- WebKitGTK 2.52, the engine family of Safari: the 3D scene runs and looks right at 1440 x 962.
+- The suites for the menu, film cards, player, brands, services and reduced motion pass again.
+
+Still not tested: real phones, Safari itself, Firefox, a real graphics card, and the contact form end to end.
+
 # Verification, December 24, 2026
 
 The redesign with Anton and Inter, glass, the film cards and HP, checked on a production build served locally, then published on December 25, 2026. Chromium unless it says otherwise.

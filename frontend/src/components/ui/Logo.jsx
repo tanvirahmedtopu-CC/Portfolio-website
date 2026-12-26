@@ -16,7 +16,7 @@ export default function Logo({ title = 'TATMedia', turn, arrive = false, cue, cl
 
   useEffect(() => {
     if (!arrive) return undefined;
-    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) setNow('once'); }, { threshold: 0.6 });
+    const observer = new IntersectionObserver((list) => { const entry = list[list.length - 1]; if (entry.isIntersecting) setNow('once'); }, { threshold: 0.6 });
     observer.observe(mark.current);
     return () => observer.disconnect();
   }, [arrive]);

@@ -6,6 +6,7 @@ const line = {
   up: (i) => ({ y: 0, transition: { duration: 0.7, delay: i * 0.08, ease: [0.32, 0.72, 0, 1] } }),
 };
 
+// One sentence per line, always: a line only ends where a sentence ends.
 // A display heading whose lines rise from behind their own baseline, once.
 // The heading itself is watched, because a hidden line never counts as "in view".
 export default function CutHeading({ lines, id }) {

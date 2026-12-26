@@ -143,7 +143,7 @@ export default function BrandsSection({ onWatch }) {
 
   // Decode the profiles before anyone gets here, so the first swipes are smooth.
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => {
+    const observer = new IntersectionObserver((list) => { const entry = list[list.length - 1];
       if (!entry.isIntersecting) return;
       brands.forEach((brand) => (brand.shots || [brand.cover]).forEach(loadImage));
       observer.disconnect();
