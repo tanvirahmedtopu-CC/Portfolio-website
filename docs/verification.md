@@ -7,7 +7,7 @@ Checked on a production build served locally. Not live yet. Chromium unless it s
 - AI workflow: the story and its twelve captions run the same down and back up, the film plays only at the end, one step's words show at a time, the button opens the film, and the keyboard reaches it. Photographed at 1920 x 970, 1440 x 860, 1366 x 650, 1024 x 768, 820 x 1180, 844 x 390, 393 x 660 and 320 x 568.
 - Without motion or without WebGL four still pictures take the scene's place and every caption still matches its step. With reduced motion all step texts are visible.
 - Scrolling through the workflow on a machine without a graphics card: 16.7 ms median, 33 ms at the 95th percentile, single frames up to 117 ms, about 1 ms of script per frame. The 3D code (three.js, about 146 KB compressed) is fetched only when the section is near, and nothing is drawn once it is off screen.
-- Words on glass: at least 5.2 to 1. Hero intro: at least 5.3 to 1 at 393 x 714 and 12 to 1 at 1440 x 900.
+- Words on glass: at least 5.2 to 1. Hero intro over the moving light: at least 5.9 to 1 at 393 x 714 and 6.4 to 1 at 844 x 390. On a phone held sideways the whole hero sits above the menu (844 x 390, 667 x 375, 932 x 430).
 - WebKitGTK 2.52, the engine family of Safari: the 3D scene runs and looks right at 1440 x 962.
 - The suites for the menu, film cards, player, brands, services and reduced motion pass again.
 

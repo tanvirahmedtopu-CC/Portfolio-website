@@ -37,7 +37,7 @@
   --fs-title: clamp(1.5rem, 1.25rem + 1.1vw, 2.125rem);
   --measure: calc(100vw - 2 * var(--gutter));
   --fs-display: clamp(1.4rem, var(--measure) / 11.4, 4.5rem); /* the longest sentence is 11.25 em, and a sentence never breaks */
-  --fs-hero: clamp(2.2rem, var(--measure) / 7.3, 5.25rem);    /* the longest there is 7.14 em */
+  --fs-hero: clamp(1.8rem, min(var(--measure) / 9.1, 14vh), 5.25rem); /* the longest there is 8.94 em */
 
   --gutter: max(clamp(20px, 4vw, 56px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); /* clear of the camera when a phone lies on its side */
   --shell: 1296px;
@@ -667,7 +667,7 @@ canvas {
 }
 
 /* On a phone the words fill the width, so the light dims as it passes behind the small ones. */
-@media (max-width: 767px) {
+@media (max-width: 767px), (max-width: 959px) and (max-height: 500px) {
   .hero-copy h1 {
     position: relative;
     z-index: 1;
@@ -712,6 +712,21 @@ canvas {
   }
   .hero-actions {
     flex-wrap: nowrap;
+  }
+}
+/* On a phone held sideways everything sits above the menu. */
+@media (min-width: 600px) and (max-width: 959px) and (max-height: 500px) {
+  .hero-copy {
+    padding-block: 64px 80px;
+  }
+  .hero-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    margin-top: 14px;
+  }
+  .hero-row .lead {
+    max-width: 40em;
   }
 }
 @media (hover: hover) and (pointer: fine) {

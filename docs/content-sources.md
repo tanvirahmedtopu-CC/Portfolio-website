@@ -2,6 +2,11 @@
 
 Where the facts on the page come from. Recheck them when updating the site.
 
+## Opening
+
+- "Five years in" is Tanvir's own statement (December 2026). "Over 30 million views" is from the Upwork profile.
+- HP and Big Life Journal are the two best known US brands in the Brands section.
+
 ## AI workflow
 
 - Tools are named without version numbers, so the page does not go out of date with every release. They describe what is in the toolkit, not a claim that every sample was made with a particular one.

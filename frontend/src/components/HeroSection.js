@@ -67,7 +67,8 @@ const TubesBackground = ({ onClick }) => {
 };
 
 // ─── HERO SECTION ─────────────────────────────────────────────────────────────
-const HEADLINE = [['They', 'scroll.'], ['I', 'make', 'them', 'stop.']];
+const HEADLINE = [['Five', 'years', 'in.'], ['I', 'still', 'make', 'every', 'cut.']];
+const LIT = ['every', 'cut.'];
 const hidden = { opacity: 0, y: 20, filter: 'blur(8px)' };
 const shown = { opacity: 1, y: 0, filter: 'blur(0px)' };
 
@@ -123,7 +124,7 @@ const HeroSection = ({ started }) => {
             <span className="beat" key={beat.join(' ')}>
               {beat.map((word) => (
                 <React.Fragment key={word}>
-                  <motion.span variants={wordVariants} className="word" style={word === 'stop.' ? { color: 'var(--cyan)' } : undefined}>
+                  <motion.span variants={wordVariants} className="word" style={LIT.includes(word) ? { color: 'var(--cyan)' } : undefined}>
                     {word}
                   </motion.span>{' '}
                 </React.Fragment>
@@ -139,7 +140,7 @@ const HeroSection = ({ started }) => {
             animate={started ? shown : hidden}
             transition={{ duration: 1, delay: 0.9 }}
           >
-            I’m Tanvir, a video editor and AI content producer. I find the hook, make the footage and cut it until people stay.
+            I’m Tanvir. I edit videos and produce AI content for US brands, HP and Big Life Journal among them. Over 30 million views so far.
           </motion.p>
           <motion.div
             className="hero-actions"
