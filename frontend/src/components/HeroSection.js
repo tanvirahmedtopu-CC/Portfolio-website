@@ -67,8 +67,8 @@ const TubesBackground = ({ onClick }) => {
 };
 
 // ─── HERO SECTION ─────────────────────────────────────────────────────────────
-const HEADLINE = [['Five', 'years', 'in.'], ['I', 'still', 'make', 'every', 'cut.']];
-const LIT = ['every', 'cut.'];
+const HEADLINE = [['First', 'the', 'hook.'], ['Then', 'the', 'look.']];
+const LIT = ['hook.'];
 const hidden = { opacity: 0, y: 20, filter: 'blur(8px)' };
 const shown = { opacity: 1, y: 0, filter: 'blur(0px)' };
 
@@ -140,7 +140,7 @@ const HeroSection = ({ started }) => {
             animate={started ? shown : hidden}
             transition={{ duration: 1, delay: 0.9 }}
           >
-            I’m Tanvir. I edit videos and produce AI content for US brands, HP and Big Life Journal among them. Over 30 million views so far.
+            I’m Tanvir, a video editor and AI content producer. I’ve spent five years making videos for US brands like HP and Big Life Journal, with over 30 million views.
           </motion.p>
           <motion.div
             className="hero-actions"
