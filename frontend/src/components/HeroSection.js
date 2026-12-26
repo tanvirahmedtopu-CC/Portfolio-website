@@ -67,8 +67,8 @@ const TubesBackground = ({ onClick }) => {
 };
 
 // ─── HERO SECTION ─────────────────────────────────────────────────────────────
-const HEADLINE = [['First', 'the', 'hook.'], ['Then', 'the', 'look.']];
-const LIT = ['hook.'];
+const HEADLINE = [['Cut', 'by', 'hand.'], ['AI', 'on', 'demand.']];
+const LIT = ['hand.'];
 const hidden = { opacity: 0, y: 20, filter: 'blur(8px)' };
 const shown = { opacity: 1, y: 0, filter: 'blur(0px)' };
 
@@ -160,7 +160,7 @@ const HeroSection = ({ started }) => {
 
       {!reduced && (
         <motion.p className="hero-hint label" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.5, duration: 1 }}>
-          Click anywhere to change the colors
+          <span className="by-mouse">Click anywhere</span><span className="by-touch">Tap</span> to change the colors
         </motion.p>
       )}
 
