@@ -39,7 +39,7 @@ export default function ContactSection() {
   return (
     <section id="contact" className="section" data-tone="ink" aria-labelledby="contact-heading">
       <div className="shell">
-        <CutHeading id="contact-heading" lines={['What should they stop for?']} />
+        <CutHeading id="contact-heading" lines={['What are you making?']} />
         <div className="contact-grid">
           <div className="contact-side">
             <p className="lead soft">Tell me what you’re making and who needs to see it. Raw footage, a product or just an idea is enough to start.</p>
